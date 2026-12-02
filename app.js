@@ -214,7 +214,7 @@ $("#cfOk").onclick = async () => {
   } catch (e) {
     closeModals();
     if (e.code === "already") { state.myVotes = new Set(await backend.loadMyVotes(state.user.uid)); renderGrid(); toast("Bạn đã bình chọn MV này rồi.", true); }
-    else toast(phase() !== "open" ? "Ngoài thời gian bình chọn." : "Không gửi được phiếu. Vui lòng thử lại.", true);
+    else { console.error("castVote lỗi:", e); toast(phase() !== "open" ? "Ngoài thời gian bình chọn." : `Không gửi được phiếu (${e.code || e.message}). Vui lòng thử lại.`, true); }
   } finally { state.busy = false; $("#cfOk").disabled = false; state.pendingClip = null; }
 };
 
