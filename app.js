@@ -99,45 +99,77 @@ function makeDemoBackend() {
 function renderAuth() {
   const el = $("#auth");
   if (!state.user) {
-    el.innerHTML = `<button class="btn btn-google btn-sm" id="loginBtn">
+    el.innerHTML = `<button class="btn btn-google" id="loginBtn">
       <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
       Đăng nhập Google</button>`;
     $("#loginBtn").onclick = doLogin;
   } else {
-    const p = state.user.photo ? `<img src="${esc(state.user.photo)}" alt="" referrerpolicy="no-referrer">` : "";
+    const p = state.user.photo ? `<img class="avatar" src="${esc(state.user.photo)}" alt="" referrerpolicy="no-referrer">` : "";
     el.innerHTML = `${p}<span class="who">${esc(state.user.name)}</span><button class="btn btn-ghost btn-sm" id="logoutBtn">Đăng xuất</button>`;
     $("#logoutBtn").onclick = () => backend.logout();
   }
 }
 
+const PLAY = `<svg viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>`;
+
 function thumbHtml(c) {
   const img = c.cover ? c.cover : c.youtubeId ? `https://img.youtube.com/vi/${encodeURIComponent(c.youtubeId)}/hqdefault.jpg` : "";
   return `${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ""}
-    <span class="play">▶</span>${c.youtubeId ? "" : `<span class="soon">Sắp ra mắt</span>`}`;
+    <span class="play">${PLAY}</span>${c.youtubeId ? "" : `<span class="soon">Sắp ra mắt</span>`}`;
 }
 
 function renderGrid() {
   const total = CLIPS.reduce((a, c) => a + (state.counts[c.id] || 0), 0);
   const ph = phase();
+  const max = Math.max(0, ...CLIPS.map((c) => state.counts[c.id] || 0));
+  const leaders = CLIPS.filter((c) => max > 0 && (state.counts[c.id] || 0) === max);
+  const leaderId = leaders.length === 1 ? leaders[0].id : null;
   $("#grid").innerHTML = CLIPS.map((c, i) => {
     const n = state.counts[c.id] || 0, pct = total ? Math.round((n / total) * 100) : 0;
     const mine = state.myVote === c.id, voted = !!state.myVote;
-    const disabled = ph !== "open" || (voted && !mine) || mine;
-    const label = mine ? "✓ Đã bình chọn" : ph === "before" ? "Chưa mở bình chọn" : ph === "closed" ? "Đã kết thúc" : voted ? "Bạn đã dùng phiếu" : "Bình chọn";
-    return `<article class="card${mine ? " voted" : ""}" data-id="${c.id}">
-      <span class="badge-num">MV ${i + 1}</span>${mine ? `<span class="badge-voted">Bạn đã chọn</span>` : ""}
+    const disabled = ph !== "open" || voted;
+    const label = mine ? "✓ Bạn đã bình chọn" : ph === "before" ? "Chưa mở bình chọn" : ph === "closed" ? "Đã kết thúc" : voted ? "Bạn đã dùng phiếu" : "Bình chọn";
+    return `<article class="card${mine ? " voted" : ""}${leaderId === c.id ? " leader" : ""}" data-id="${c.id}">
+      <span class="tag tag-num">MV ${i + 1}</span>
+      ${leaderId === c.id ? `<span class="tag tag-leader">🔥 Dẫn đầu</span>` : ""}${mine ? `<span class="tag tag-mine">✓ Bạn đã chọn</span>` : ""}
       <button class="thumb" data-act="watch" aria-label="Xem ${esc(c.title)}">${thumbHtml(c)}</button>
       <div class="card-body">
-        <h3>${esc(c.title)}</h3><div class="team">${esc(c.team)}</div><div class="desc">${esc(c.desc)}</div>
-        <div class="votes-line"><span>${n} phiếu</span><span>${pct}%</span></div>
-        <div class="bar"><i style="width:${pct}%"></i></div>
+        <h3>${esc(c.title)}</h3><div class="team">${esc(c.team)}</div><p class="desc">${esc(c.desc)}</p>
+        <div class="meter">
+          <div class="meter-top"><span class="meter-n">${n}<small>phiếu</small></span><span class="meter-p">${pct}%</span></div>
+          <div class="bar"><i style="width:${pct}%"></i></div>
+        </div>
         <div class="card-actions">
-          <button class="btn btn-ghost btn-sm" data-act="watch">▶ Xem MV</button>
-          <button class="btn btn-primary btn-sm" data-act="vote" ${disabled ? "disabled" : ""}>${label}</button>
+          <button class="btn btn-ghost" data-act="watch">▶ Xem</button>
+          <button class="btn btn-primary btn-vote${mine ? " is-mine" : ""}" data-act="vote" ${disabled ? "disabled" : ""}>${label}</button>
         </div>
       </div></article>`;
   }).join("");
+  updateChrome(total);
 }
+
+// Thanh trạng thái: tổng phiếu, nhãn "đang mở", thanh hành động cho điện thoại
+let dockAction = null;
+function updateChrome(total) {
+  if (total === undefined) total = CLIPS.reduce((a, c) => a + (state.counts[c.id] || 0), 0);
+  $("#statVotes").textContent = total;
+  const ph = phase();
+  const pill = $("#livePill");
+  pill.dataset.state = ph;
+  $("#liveText").textContent = ph === "before" ? "Sắp mở bình chọn" : ph === "open" ? "Đang mở bình chọn" : "Đã kết thúc bình chọn";
+
+  const dock = $("#dock"), txt = $("#dockText"), btn = $("#dockBtn");
+  let t, b, act;
+  if (ph === "before") { t = "<b>Chưa đến giờ bình chọn</b>Bắt đầu 19h00 ngày 01/12"; b = "Xem MV"; act = "list"; }
+  else if (ph === "closed") { t = "<b>Bình chọn đã kết thúc</b>Cảm ơn bạn đã tham gia"; b = "Xem kết quả"; act = "list"; }
+  else if (!state.user) { t = "<b>Đăng nhập để bình chọn</b>1 tài khoản – 1 phiếu"; b = "Đăng nhập Google"; act = "login"; }
+  else if (!state.myVote) { t = "<b>Chọn 1 MV yêu thích</b>Bạn chưa bình chọn"; b = "Chọn MV ▾"; act = "list"; }
+  else { const i = CLIPS.findIndex((c) => c.id === state.myVote) + 1; t = `<b>Cảm ơn bạn đã bình chọn! 🎉</b>Bạn đã chọn MV ${i}`; b = "Xem kết quả"; act = "list"; }
+  txt.innerHTML = t; btn.textContent = b; dockAction = act;
+  dock.hidden = false;
+  document.body.classList.add("has-dock");
+}
+$("#dockBtn").onclick = () => (dockAction === "login" ? doLogin() : $("#clips").scrollIntoView({ behavior: "smooth" }));
 
 function renderAll() { renderAuth(); renderGrid(); }
 
@@ -209,6 +241,14 @@ function tick() {
   $("#demoBanner").hidden = configured;
   try { backend = configured ? await makeFirebaseBackend() : makeDemoBackend(); }
   catch { backend = makeDemoBackend(); $("#demoBanner").hidden = false; toast("Không kết nối được Firebase, đang chạy chế độ demo.", true); }
+
+  const tb = $("#topbar");
+  const onScroll = () => tb.classList.toggle("scrolled", scrollY > 8);
+  addEventListener("scroll", onScroll, { passive: true }); onScroll();
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.12 });
+    document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+  } else document.querySelectorAll(".reveal").forEach((el) => el.classList.add("in"));
 
   renderAll(); tick(); setInterval(tick, 1000);
   backend.watchCounts((m) => { state.counts = m; renderGrid(); });

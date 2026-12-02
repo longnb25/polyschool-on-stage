@@ -2,75 +2,138 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050b24">
   <title>Polyschool on Stage – Bình chọn MV mùa 2</title>
   <meta name="description" content="Bình chọn cho MV yêu thích tại cuộc thi Polyschool on Stage – Tỏa sáng cùng MV mùa 2, FPT Polyschool Bà Rịa – Vũng Tàu.">
   <link rel="icon" href="assets/logo-fpt-polyschool.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="stage-bg" aria-hidden="true"><i class="beam b1"></i><i class="beam b2"></i><i class="beam b3"></i></div>
-  <div class="notes" aria-hidden="true"><span>♪</span><span>♫</span><span>♪</span><span>♫</span><span>♪</span><span>♫</span></div>
+  <div class="bg" aria-hidden="true">
+    <i class="blob b-blue"></i><i class="blob b-orange"></i><i class="blob b-violet"></i>
+    <i class="beam beam-1"></i><i class="beam beam-2"></i><i class="beam beam-3"></i>
+    <i class="grid-lines"></i>
+  </div>
 
-  <header class="topbar">
-    <img class="logo" src="assets/logo-fpt-polyschool.webp" alt="FPT Polyschool">
+  <header class="topbar" id="topbar">
+    <a class="brand" href="#top" aria-label="FPT Polyschool">
+      <img src="assets/logo-fpt-polyschool.webp" alt="FPT Polyschool">
+    </a>
+    <nav class="nav" aria-label="Điều hướng">
+      <a href="#rules">Thể lệ</a>
+      <a href="#clips">MV dự thi</a>
+    </nav>
     <div class="auth" id="auth"></div>
   </header>
 
-  <main>
+  <main id="top">
+    <!-- HERO -->
     <section class="hero">
-      <img class="hero-title-img" id="heroTitleImg" src="assets/title.png" alt="" hidden>
-      <h1 class="hero-title" id="heroTitleText">
-        <span class="t-poly">POLYSCHOOL</span> <span class="t-stage">ON STAGE</span>
-      </h1>
-      <p class="hero-sub">Tỏa sáng cùng MV mùa 2</p>
-      <div class="chips">
-        <span class="chip">📅 Bà Rịa, ngày 03/12/2026</span>
-        <span class="chip">📍 Hội trường FPT PolySchool Bà Rịa – Vũng Tàu</span>
-      </div>
+      <div class="live-pill" id="livePill" data-state="open"><i></i><span id="liveText">Đang mở bình chọn</span></div>
 
-      <div class="countdown-box">
+      <img class="hero-title-img" id="heroTitleImg" alt="" hidden>
+      <h1 class="hero-title" id="heroTitleText">
+        <span class="line l1">POLYSCHOOL</span>
+        <span class="line l2">ON STAGE</span>
+      </h1>
+      <p class="hero-sub"><span>Tỏa sáng cùng MV mùa 2</span></p>
+
+      <ul class="meta">
+        <li><svg viewBox="0 0 24 24"><path d="M7 2v3M17 2v3M3.5 9h17M5 4.5h14A1.5 1.5 0 0 1 20.5 6v13A1.5 1.5 0 0 1 19 20.5H5A1.5 1.5 0 0 1 3.5 19V6A1.5 1.5 0 0 1 5 4.5Z"/></svg>Bà Rịa, ngày 03/12/2026</li>
+        <li><svg viewBox="0 0 24 24"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>Hội trường FPT PolySchool Bà Rịa – Vũng Tàu</li>
+      </ul>
+
+      <div class="countdown" aria-live="off">
         <div class="cd-label" id="cdLabel">Đang tải…</div>
-        <div class="cd" id="cd">
-          <div><b id="cdD">00</b><small>Ngày</small></div>
-          <div><b id="cdH">00</b><small>Giờ</small></div>
-          <div><b id="cdM">00</b><small>Phút</small></div>
-          <div><b id="cdS">00</b><small>Giây</small></div>
+        <div class="cd">
+          <div class="cd-cell"><b id="cdD">00</b><small>Ngày</small></div>
+          <span class="cd-sep">:</span>
+          <div class="cd-cell"><b id="cdH">00</b><small>Giờ</small></div>
+          <span class="cd-sep">:</span>
+          <div class="cd-cell"><b id="cdM">00</b><small>Phút</small></div>
+          <span class="cd-sep">:</span>
+          <div class="cd-cell"><b id="cdS">00</b><small>Giây</small></div>
         </div>
       </div>
-      <a class="btn btn-primary btn-lg" href="#clips">Bình chọn ngay ▾</a>
+
+      <div class="hero-cta">
+        <a class="btn btn-primary btn-lg" href="#clips">Bình chọn ngay
+          <svg viewBox="0 0 24 24" class="ico"><path d="M12 5v14M5 12l7 7 7-7"/></svg></a>
+        <a class="btn btn-ghost btn-lg" href="#rules">Xem thể lệ</a>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><b>6</b><span>MV dự thi</span></div>
+        <div class="stat"><b id="statVotes">0</b><span>Phiếu bình chọn</span></div>
+        <div class="stat"><b>1</b><span>Phiếu / tài khoản</span></div>
+      </div>
     </section>
 
-    <section class="rules">
-      <h2>Thể lệ bình chọn</h2>
-      <ul>
-        <li><b>Thời gian:</b> từ 19h00 ngày 01/12/2026 đến 12h00 ngày 03/12/2026.</li>
-        <li>Mỗi lượt bình chọn phải <b>đăng nhập bằng tài khoản Google (Gmail)</b>.</li>
-        <li>Mỗi tài khoản chỉ được bình chọn <b>1 lần</b> cho <b>1 clip</b>, không thể đổi.</li>
-        <li>Số phiếu được <b>công khai theo thời gian thực</b> đến khi kết thúc bình chọn.</li>
-      </ul>
+    <!-- THỂ LỆ -->
+    <section class="section" id="rules">
+      <div class="section-head reveal">
+        <span class="eyebrow">Cách tham gia</span>
+        <h2>Bình chọn trong 3 bước</h2>
+      </div>
+      <div class="steps">
+        <article class="step reveal">
+          <div class="step-n">1</div>
+          <div class="step-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></div>
+          <h3>Đăng nhập Google</h3>
+          <p>Dùng tài khoản Gmail của bạn để xác thực. Mỗi lượt bình chọn đều cần đăng nhập.</p>
+        </article>
+        <article class="step reveal">
+          <div class="step-n">2</div>
+          <div class="step-ic"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z"/></svg></div>
+          <h3>Chọn MV yêu thích</h3>
+          <p>Xem thử từng MV rồi chọn 1 MV bạn thấy ấn tượng nhất trong 6 MV dự thi.</p>
+        </article>
+        <article class="step reveal">
+          <div class="step-n">3</div>
+          <div class="step-ic"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+          <h3>Xác nhận 1 lần</h3>
+          <p>Mỗi tài khoản chỉ được bình chọn <b>1 lần</b> cho <b>1 MV</b> và không thể thay đổi.</p>
+        </article>
+      </div>
+      <div class="note reveal">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <p><b>Thời gian bình chọn:</b> từ 19h00 ngày 01/12/2026 đến 12h00 ngày 03/12/2026. Số phiếu được <b>công khai theo thời gian thực</b> đến khi kết thúc.</p>
+      </div>
     </section>
 
-    <section class="clips" id="clips">
-      <h2>6 MV dự thi</h2>
+    <!-- CLIPS -->
+    <section class="section" id="clips">
+      <div class="section-head reveal">
+        <span class="eyebrow">Bảng bình chọn</span>
+        <h2>6 MV dự thi</h2>
+        <p class="section-sub">Bấm vào hình để xem MV, sau đó bình chọn cho tác phẩm bạn yêu thích.</p>
+      </div>
       <div class="demo-banner" id="demoBanner" hidden>
-        ⚠️ Đang ở <b>chế độ DEMO</b>: phiếu chỉ lưu trên trình duyệt này. Hãy cấu hình Firebase (xem HUONG-DAN-FIREBASE.md) để bình chọn thật.
+        ⚠️ Đang ở <b>chế độ DEMO</b>: phiếu chỉ lưu trên trình duyệt này.
       </div>
       <div class="grid" id="grid"></div>
     </section>
   </main>
 
-  <footer>
+  <footer class="footer">
     <img src="assets/logo-fpt-polyschool.webp" alt="FPT Polyschool" class="foot-logo">
-    <p>Polyschool on Stage – Tỏa sáng cùng MV mùa 2 · FPT PolySchool Bà Rịa – Vũng Tàu</p>
+    <p class="foot-title">Polyschool on Stage – Tỏa sáng cùng MV mùa 2</p>
+    <p class="foot-sub">FPT PolySchool Bà Rịa – Vũng Tàu · Bà Rịa, 03/12/2026</p>
   </footer>
+
+  <!-- Thanh hành động cố định cho điện thoại -->
+  <div class="dock" id="dock" hidden>
+    <div class="dock-text" id="dockText"></div>
+    <button class="btn btn-primary btn-sm" id="dockBtn"></button>
+  </div>
 
   <!-- Cửa sổ xem video -->
   <div class="modal" id="videoModal" hidden>
-    <div class="modal-card wide">
+    <div class="modal-card wide" role="dialog" aria-modal="true" aria-labelledby="vmTitle">
       <button class="x" data-close aria-label="Đóng">✕</button>
       <h3 id="vmTitle"></h3>
       <div class="player" id="vmPlayer"></div>
@@ -80,8 +143,8 @@
 
   <!-- Cửa sổ xác nhận -->
   <div class="modal" id="confirmModal" hidden>
-    <div class="modal-card">
-      <h3>Xác nhận bình chọn</h3>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="cfTitle">
+      <h3 id="cfTitle">Xác nhận bình chọn</h3>
       <p id="cfText"></p>
       <p class="warn">Mỗi tài khoản chỉ được bình chọn 1 lần và không thể thay đổi.</p>
       <div class="modal-actions">
