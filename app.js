@@ -5,8 +5,8 @@ const $ = (s, r = document) => r.querySelector(s);
 const configured = !Object.values(firebaseConfig).some((v) => String(v).startsWith("DAN_VAO_DAY"));
 
 // ---------- Trạng thái ----------
-const state = { user: null, myVote: null, counts: {}, busy: false, pendingClip: null };
-let backend; // { login, logout, onUser, loadMyVote, watchCounts, castVote }
+const state = { user: null, myVotes: new Set(), counts: {}, busy: false, pendingClip: null };
+let backend; // { login, logout, onUser, loadMyVotes, watchCounts, castVote }
 
 // ---------- Tiện ích ----------
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -52,9 +52,14 @@ async function makeFirebaseBackend() {
     login: () => A.signInWithPopup(auth, new A.GoogleAuthProvider()),
     logout: () => A.signOut(auth),
     onUser: (cb) => A.onAuthStateChanged(auth, (u) => cb(u && { uid: u.uid, name: u.displayName || u.email, email: u.email, photo: u.photoURL })),
-    async loadMyVote(uid) {
-      const s = await F.getDoc(F.doc(db, "votes", uid));
-      return s.exists() ? s.data().clipId : null;
+    // Mỗi (tài khoản, MV) là 1 tài liệu votes/{uid}_{clipId}: tạo 1 lần, không sửa/xóa
+    async loadMyVotes(uid) {
+      const out = [];
+      await Promise.all(CLIPS.map(async (c) => {
+        const snap = await F.getDoc(F.doc(db, "votes", `${uid}_${c.id}`));
+        if (snap.exists()) out.push(c.id);
+      }));
+      return out;
     },
     watchCounts(cb) {
       return F.onSnapshot(F.collection(db, "clips"), (snap) => {
@@ -62,7 +67,7 @@ async function makeFirebaseBackend() {
       }, () => {});
     },
     async castVote(uid, clipId) {
-      const voteRef = F.doc(db, "votes", uid);
+      const voteRef = F.doc(db, "votes", `${uid}_${clipId}`);
       const clipRef = F.doc(db, "clips", clipId);
       await F.runTransaction(db, async (tx) => {
         const v = await tx.get(voteRef);
@@ -81,16 +86,17 @@ function makeDemoBackend() {
   const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
   let userCb = () => {}, countCb = () => {};
-  const counts = () => { const m = {}; CLIPS.forEach((c) => (m[c.id] = 0)); const v = read(K, null); if (v) m[v] = 1; return m; };
+  const counts = () => { const m = {}; CLIPS.forEach((c) => (m[c.id] = 0)); read(K, []).forEach((id) => (m[id] = 1)); return m; };
   return {
     async login() { const u = { uid: "demo", name: "Người dùng Demo", email: "demo@example.com", photo: "" }; write(U, u); userCb(u); },
     async logout() { write(U, null); userCb(null); },
     onUser(cb) { userCb = cb; cb(read(U, null)); },
-    async loadMyVote() { return read(K, null); },
+    async loadMyVotes() { return read(K, []); },
     watchCounts(cb) { countCb = cb; cb(counts()); return () => {}; },
     async castVote(_uid, clipId) {
-      if (read(K, null)) throw Object.assign(new Error("already"), { code: "already" });
-      write(K, clipId); countCb(counts());
+      const v = read(K, []);
+      if (v.includes(clipId)) throw Object.assign(new Error("already"), { code: "already" });
+      write(K, [...v, clipId]); countCb(counts());
     },
   };
 }
@@ -126,9 +132,9 @@ function renderGrid() {
   const leaderId = leaders.length === 1 ? leaders[0].id : null;
   $("#grid").innerHTML = CLIPS.map((c, i) => {
     const n = state.counts[c.id] || 0, pct = total ? Math.round((n / total) * 100) : 0;
-    const mine = state.myVote === c.id, voted = !!state.myVote;
-    const disabled = ph !== "open" || voted;
-    const label = mine ? "✓ Bạn đã bình chọn" : ph === "before" ? "Chưa mở bình chọn" : ph === "closed" ? "Đã kết thúc" : voted ? "Bạn đã dùng phiếu" : "Bình chọn";
+    const mine = state.myVotes.has(c.id);
+    const disabled = ph !== "open" || mine;
+    const label = mine ? "✓ Đã bình chọn" : ph === "before" ? "Chưa mở bình chọn" : ph === "closed" ? "Đã kết thúc" : "Bình chọn";
     return `<article class="card${mine ? " voted" : ""}${leaderId === c.id ? " leader" : ""}" data-id="${c.id}">
       <span class="tag tag-num">MV ${i + 1}</span>
       ${leaderId === c.id ? `<span class="tag tag-leader">🔥 Dẫn đầu</span>` : ""}${mine ? `<span class="tag tag-mine">✓ Bạn đã chọn</span>` : ""}
@@ -162,9 +168,9 @@ function updateChrome(total) {
   let t, b, act;
   if (ph === "before") { t = "<b>Chưa đến giờ bình chọn</b>Bắt đầu 19h00 ngày 01/12"; b = "Xem MV"; act = "list"; }
   else if (ph === "closed") { t = "<b>Bình chọn đã kết thúc</b>Cảm ơn bạn đã tham gia"; b = "Xem kết quả"; act = "list"; }
-  else if (!state.user) { t = "<b>Đăng nhập để bình chọn</b>1 tài khoản – 1 phiếu"; b = "Đăng nhập Google"; act = "login"; }
-  else if (!state.myVote) { t = "<b>Chọn 1 MV yêu thích</b>Bạn chưa bình chọn"; b = "Chọn MV ▾"; act = "list"; }
-  else { const i = CLIPS.findIndex((c) => c.id === state.myVote) + 1; t = `<b>Cảm ơn bạn đã bình chọn! 🎉</b>Bạn đã chọn MV ${i}`; b = "Xem kết quả"; act = "list"; }
+  else if (!state.user) { t = "<b>Đăng nhập để bình chọn</b>Được vote nhiều MV, mỗi MV 1 lần"; b = "Đăng nhập Google"; act = "login"; }
+  else if (!state.myVotes.size) { t = "<b>Chọn MV yêu thích</b>Bạn có thể bình chọn nhiều MV"; b = "Chọn MV ▾"; act = "list"; }
+  else { const n = state.myVotes.size, all = n === CLIPS.length; t = `<b>Bạn đã bình chọn ${n}/${CLIPS.length} MV 🎉</b>${all ? "Cảm ơn bạn đã bình chọn đủ" : "Bấm để bình chọn thêm MV khác"}`; b = all ? "Xem kết quả" : "Xem MV ▾"; act = "list"; }
   txt.innerHTML = t; btn.textContent = b; dockAction = act;
   dock.hidden = false;
   document.body.classList.add("has-dock");
@@ -192,7 +198,7 @@ function watch(id) {
 function askVote(id) {
   if (phase() !== "open") return toast(phase() === "before" ? "Bình chọn chưa bắt đầu." : "Bình chọn đã kết thúc.", true);
   if (!state.user) { toast("Vui lòng đăng nhập Google để bình chọn."); return doLogin(); }
-  if (state.myVote) return toast("Bạn đã bình chọn rồi, mỗi tài khoản chỉ được 1 lần.", true);
+  if (state.myVotes.has(id)) return toast("Bạn đã bình chọn MV này rồi, mỗi MV chỉ được 1 lần.", true);
   const c = CLIPS.find((x) => x.id === id), i = CLIPS.indexOf(c) + 1;
   state.pendingClip = id;
   $("#cfText").innerHTML = `Bạn chọn <b>MV ${i} – ${esc(c.title)}</b> (${esc(c.team)}).`;
@@ -204,10 +210,10 @@ $("#cfOk").onclick = async () => {
   state.busy = true; $("#cfOk").disabled = true;
   try {
     await backend.castVote(state.user.uid, state.pendingClip);
-    state.myVote = state.pendingClip; closeModals(); renderGrid(); confetti(); toast("Bình chọn thành công. Cảm ơn bạn!");
+    state.myVotes.add(state.pendingClip); closeModals(); renderGrid(); confetti(); toast("Bình chọn thành công. Cảm ơn bạn!");
   } catch (e) {
     closeModals();
-    if (e.code === "already") { state.myVote = await backend.loadMyVote(state.user.uid); renderGrid(); toast("Bạn đã bình chọn rồi.", true); }
+    if (e.code === "already") { state.myVotes = new Set(await backend.loadMyVotes(state.user.uid)); renderGrid(); toast("Bạn đã bình chọn MV này rồi.", true); }
     else toast(phase() !== "open" ? "Ngoài thời gian bình chọn." : "Không gửi được phiếu. Vui lòng thử lại.", true);
   } finally { state.busy = false; $("#cfOk").disabled = false; state.pendingClip = null; }
 };
@@ -253,6 +259,6 @@ function tick() {
   renderAll(); tick(); setInterval(tick, 1000);
   backend.watchCounts((m) => { state.counts = m; renderGrid(); });
   backend.onUser(async (u) => {
-    state.user = u; state.myVote = u ? await backend.loadMyVote(u.uid).catch(() => null) : null; renderAll();
+    state.user = u; state.myVotes = new Set(u ? await backend.loadMyVotes(u.uid).catch(() => []) : []); renderAll();
   });
 })();
