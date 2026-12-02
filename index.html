@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Polyschool on Stage – Bình chọn MV mùa 2</title>
+  <meta name="description" content="Bình chọn cho MV yêu thích tại cuộc thi Polyschool on Stage – Tỏa sáng cùng MV mùa 2, FPT Polyschool Bà Rịa – Vũng Tàu.">
+  <link rel="icon" href="assets/logo-fpt-polyschool.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="stage-bg" aria-hidden="true"><i class="beam b1"></i><i class="beam b2"></i><i class="beam b3"></i></div>
+  <div class="notes" aria-hidden="true"><span>♪</span><span>♫</span><span>♪</span><span>♫</span><span>♪</span><span>♫</span></div>
+
+  <header class="topbar">
+    <img class="logo" src="assets/logo-fpt-polyschool.webp" alt="FPT Polyschool">
+    <div class="auth" id="auth"></div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <img class="hero-title-img" id="heroTitleImg" src="assets/title.png" alt="" hidden>
+      <h1 class="hero-title" id="heroTitleText">
+        <span class="t-poly">POLYSCHOOL</span> <span class="t-stage">ON STAGE</span>
+      </h1>
+      <p class="hero-sub">Tỏa sáng cùng MV mùa 2</p>
+      <div class="chips">
+        <span class="chip">📅 Bà Rịa, ngày 03/12/2026</span>
+        <span class="chip">📍 Hội trường FPT PolySchool Bà Rịa – Vũng Tàu</span>
+      </div>
+
+      <div class="countdown-box">
+        <div class="cd-label" id="cdLabel">Đang tải…</div>
+        <div class="cd" id="cd">
+          <div><b id="cdD">00</b><small>Ngày</small></div>
+          <div><b id="cdH">00</b><small>Giờ</small></div>
+          <div><b id="cdM">00</b><small>Phút</small></div>
+          <div><b id="cdS">00</b><small>Giây</small></div>
+        </div>
+      </div>
+      <a class="btn btn-primary btn-lg" href="#clips">Bình chọn ngay ▾</a>
+    </section>
+
+    <section class="rules">
+      <h2>Thể lệ bình chọn</h2>
+      <ul>
+        <li><b>Thời gian:</b> từ 19h00 ngày 01/12/2026 đến 12h00 ngày 03/12/2026.</li>
+        <li>Mỗi lượt bình chọn phải <b>đăng nhập bằng tài khoản Google (Gmail)</b>.</li>
+        <li>Mỗi tài khoản chỉ được bình chọn <b>1 lần</b> cho <b>1 clip</b>, không thể đổi.</li>
+        <li>Số phiếu được <b>công khai theo thời gian thực</b> đến khi kết thúc bình chọn.</li>
+      </ul>
+    </section>
+
+    <section class="clips" id="clips">
+      <h2>6 MV dự thi</h2>
+      <div class="demo-banner" id="demoBanner" hidden>
+        ⚠️ Đang ở <b>chế độ DEMO</b>: phiếu chỉ lưu trên trình duyệt này. Hãy cấu hình Firebase (xem HUONG-DAN-FIREBASE.md) để bình chọn thật.
+      </div>
+      <div class="grid" id="grid"></div>
+    </section>
+  </main>
+
+  <footer>
+    <img src="assets/logo-fpt-polyschool.webp" alt="FPT Polyschool" class="foot-logo">
+    <p>Polyschool on Stage – Tỏa sáng cùng MV mùa 2 · FPT PolySchool Bà Rịa – Vũng Tàu</p>
+  </footer>
+
+  <!-- Cửa sổ xem video -->
+  <div class="modal" id="videoModal" hidden>
+    <div class="modal-card wide">
+      <button class="x" data-close aria-label="Đóng">✕</button>
+      <h3 id="vmTitle"></h3>
+      <div class="player" id="vmPlayer"></div>
+      <div class="modal-actions" id="vmActions"></div>
+    </div>
+  </div>
+
+  <!-- Cửa sổ xác nhận -->
+  <div class="modal" id="confirmModal" hidden>
+    <div class="modal-card">
+      <h3>Xác nhận bình chọn</h3>
+      <p id="cfText"></p>
+      <p class="warn">Mỗi tài khoản chỉ được bình chọn 1 lần và không thể thay đổi.</p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" data-close>Hủy</button>
+        <button class="btn btn-primary" id="cfOk">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
