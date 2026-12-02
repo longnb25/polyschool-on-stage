@@ -1,4 +1,4 @@
-import { CLIPS, VOTE_START, VOTE_END } from "./clips.js";
+import { CLIPS, VOTE_START, VOTE_END } from "./clips.js?v=5";
 import { firebaseConfig } from "./firebase-config.js";
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -121,7 +121,7 @@ const PLAY = `<svg viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-
 function thumbHtml(c) {
   const img = c.cover ? c.cover : c.youtubeId ? `https://img.youtube.com/vi/${encodeURIComponent(c.youtubeId)}/hqdefault.jpg` : "";
   return `${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ""}
-    <span class="play">${PLAY}</span>${c.youtubeId ? "" : `<span class="soon">Sắp ra mắt</span>`}`;
+    <span class="play">${PLAY}</span>${c.youtubeId || c.videoUrl ? "" : `<span class="soon">Sắp ra mắt</span>`}`;
 }
 
 function renderGrid() {
@@ -188,7 +188,10 @@ async function doLogin() {
 function watch(id) {
   const c = CLIPS.find((x) => x.id === id);
   $("#vmTitle").textContent = `${c.title} – ${c.team}`;
-  $("#vmPlayer").innerHTML = c.youtubeId
+  const poster = c.cover ? ` poster="${esc(c.cover)}"` : "";
+  $("#vmPlayer").innerHTML = c.videoUrl
+    ? `<video controls autoplay playsinline preload="metadata"${poster} src="${esc(c.videoUrl)}"></video>`
+    : c.youtubeId
     ? `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(c.youtubeId)}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`
     : `<p>Video sẽ được cập nhật sớm.</p>`;
   $("#vmActions").innerHTML = `<button class="btn btn-primary" data-act="vote-modal" data-id="${c.id}">Bình chọn MV này</button>`;
